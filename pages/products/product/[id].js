@@ -7,21 +7,21 @@ import Footer from "@/components/Footer.js";
 import Image from "next/image";
 
 
-export default function PostDetail() {
+export default function ProductDetail() {
 
     //Access shared posts from PostContext Provider
-    const {posts} = useContext(ProductContext);
+    const {products} = useContext(ProductContext);
     const router = useRouter();
     // Access the Post ID from the URL route parameter
     const {id} = router.query;
 
-    console.log('PostDetails: Router query ID', id);
-    console.log('PostDetails: PostContext posts:', posts);
+    console.log('ProductDetails: Router query ID', id);
+    console.log('ProductDetails: ProductContext posts:', products);
 
 
 
     //Locate the post with the id passed via route parameter
-    const post = id ? posts.find(post => post.id === parseInt(id)) : null;
+    const product = id ? products.find(product => product.id === parseInt(id)) : null;
 
     return (
         <div className="app-container">
@@ -29,12 +29,12 @@ export default function PostDetail() {
             <NavBar links={['Home', 'About', 'Products']}/>
             <main className="content">
                 <section className="card">
-                    {post ? (
+                    {product ? (
                         <div>
-                            <h1>{post.title}</h1>
-                            <p>By {post.author}</p>
-                            <p>{post.content}</p>
-                            {post.image && (
+                            <h1>{product.title}</h1>
+                            <p>By {product.author}</p>
+                            <p>{product.content}</p>
+                            {product.image && (
                                 <Image
                                     src={post.image}
                                     alt={post.title}
@@ -47,7 +47,7 @@ export default function PostDetail() {
 
                     ) : (
                         <>
-                            <h2>Post Not Found (ID {id})</h2>
+                            <h2>Product Not Found (ID {id})</h2>
                         </>
 
                     )}

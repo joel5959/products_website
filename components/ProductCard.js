@@ -8,7 +8,6 @@ export default function ProductCard({ product }) {
                 alt={product.name}
             />
             <h4>{product.name}</h4>
-            <p>${product.price.toFixed(2)}</p>
             <Link href={`/products/product/[id]`} className="card-link">
                 View Details
             </Link>
