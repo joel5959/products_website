@@ -1,7 +1,7 @@
 export default function Footer() {
     return (
         <footer className="footer">
-            <p>©2025 INFT 3102 Blog Platform. All rights reserved</p>
+            <p>©2025 Joel & Nehan's Store. All rights reserved</p>
         </footer>
 
 

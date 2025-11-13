@@ -15,7 +15,7 @@ export default function NavBar({links}) {
 
 
                     const href = link === 'Home' ? '/' : `/${link.toLowerCase()}`;
-                    const isActive = pathname === href || (link === 'Blog' && pathname.startsWith('/blog'))
+                    const isActive = pathname === href || (link === 'Product' && pathname.startsWith('/products'))
 
                     return (
                         <li key={index}>
