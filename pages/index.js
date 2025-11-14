@@ -1,9 +1,8 @@
 import {useContext, useEffect} from "react";
 import {useRouter} from "next/router";
-import ProductList from "@/components/ProductList";
 import {ProductContext} from "@/components/ProductContext";
 
-export default function Home({products, error, page, totalProducts, totalPages}) {
+export default function Home({products}) {
 
   const {setProducts} = useContext(ProductContext);
   const router = useRouter();

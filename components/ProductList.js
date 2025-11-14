@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { ProductContext } from "./ProductContext.js";
 import ProductCard from "./ProductCard.js";
 
-export default function ProductList({ page, totalProducts, totalPages, onPageChange }) {
+export default function ProductList({ page, totalPages, onPageChange }) {
     const { products } = useContext(ProductContext);
 
     if (!products || products.length === 0) {

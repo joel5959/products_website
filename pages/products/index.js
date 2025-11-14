@@ -1,8 +1,7 @@
-import {useContext, useEffect} from "react";
+import {useContext} from "react";
 import {useRouter} from "next/router";
 import ProductList from "@/components/ProductList.js";
 import {ProductContext} from "@/components/ProductContext.js";
-import {log} from "next/dist/server/typescript/utils";
 
 //posts and error come from gets static
 function Products({products, error, page, totalPages}) {
