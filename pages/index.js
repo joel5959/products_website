@@ -19,9 +19,8 @@ export default function Home({products, error, page, totalProducts, totalPages})
   return (
       <>
           <section className="card">
-            <h1>Hello React</h1>
-            <h1>Welcome to our INFT 3102 blog platform</h1>
-            <img src="/assets/images/placeholder.webp" alt="Blog placeholder" width="300" height="200"/>
+            <h1>Hello customers!</h1>
+            <h1>Welcome to our INFT 3102 store</h1>
           </section>
       </>
 
