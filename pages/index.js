@@ -53,7 +53,7 @@ export async function getServerSideProps({ query }) {
         console.log('Contentful API response', data);
 
         const products = data.items
-            .filter((item) => item.fields) // ✅ Skip malformed entries
+            .filter((item) => item.fields)
             .slice(0, 5)
             .map((item) => ({
                 id: item.sys.id ?? null,
