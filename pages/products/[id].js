@@ -7,32 +7,31 @@ export default function ProductDetail() {
     const { products } = useContext(ProductContext);
     const router = useRouter();
 
-    // Don't render until router query is ready
     if (!router.isReady) {
         return <h2>Loading...</h2>;
     }
 
     const { id } = router.query;
 
-    // Debug: check what you're getting
-    console.log("ID:", id);
-    console.log("Products:", products);
-
-    // Make sure products exist and id is available
     if (!products || products.length === 0) {
         return <h2>Products loading...</h2>;
     }
 
     const product = products.find(p => String(p.id) === String(id));
 
+    // Fix the image URL if it's protocol-relative
+    const imageUrl = product?.image ? (
+        product.image.startsWith('//') ? `https:${product.image}` : product.image
+    ) : null;
+
     return (
         <section className="card">
             {product ? (
                 <div>
                     <h1>{product.title}</h1>
-                    {product.image && (
+                    {imageUrl && (
                         <Image
-                            src={product.image}
+                            src={imageUrl}
                             alt={product.title}
                             width={600}
                             height={400}

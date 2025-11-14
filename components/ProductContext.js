@@ -9,17 +9,8 @@ export function ProductProvider({ children }) {
         {id: 2, title: 'Second Product', content: 'Content of second product'},
     ]);
 
-    const addProduct = (title, content) => {
-        const newProduct = {
-            id: products.length + 1,
-            title: title,
-            content: content || 'No content provided'
-        };
-        setProducts([...products, newProduct]);
-    }
-
     return (
-        <ProductContext.Provider value={{ products, setProducts, addProduct}}>
+        <ProductContext.Provider value={{ products, setProducts}}>
             {children}
         </ProductContext.Provider>
     )

@@ -5,7 +5,6 @@ import ProductCard from "./ProductCard.js";
 export default function ProductList({ page, totalProducts, totalPages, onPageChange }) {
     const { products } = useContext(ProductContext);
 
-
     if (!products || products.length === 0) {
         return (
             <div className="card">
@@ -30,9 +29,7 @@ export default function ProductList({ page, totalProducts, totalPages, onPageCha
                 <button disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
                     Previous
                 </button>
-
                 <span>Page {page} of {totalPages}</span>
-
                 <button disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
                     Next
                 </button>

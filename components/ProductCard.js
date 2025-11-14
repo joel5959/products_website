@@ -1,10 +1,14 @@
 import Link from "next/link";
 
 export default function ProductCard({ product }) {
+    const imageUrl = product.image?.startsWith('//')
+        ? `https:${product.image}`
+        : product.image;
+
     return (
-        <div className="card product-card">
+        <div className="product-card">
             <img
-                src={product.image || '/assets/images/placeholder.webp'}
+                src={imageUrl || '/assets/images/placeholder.webp'}
                 alt={product.title}
             />
             <h4>{product.title}</h4>

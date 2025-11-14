@@ -2,6 +2,7 @@ import {useContext, useEffect} from "react";
 import {useRouter} from "next/router";
 import ProductList from "@/components/ProductList.js";
 import {ProductContext} from "@/components/ProductContext.js";
+import {log} from "next/dist/server/typescript/utils";
 
 //posts and error come from gets static
 function Products({products, error, page, totalPages}) {
@@ -51,7 +52,7 @@ export async function getServerSideProps({query}) {
     const page = parseInt(query.page || '1', 10);
     const skip = (page - 1) * limit;
 
-    const url = `https://cdn.contentful.com/spaces/${spaceId}/environments/${envId}/entries?content_type=${contentType}&access_token=${accessToken}&limit=${limit}&skip=${skip}`;
+    const url = `https://cdn.contentful.com/spaces/${spaceId}/environments/${envId}/entries?content_type=${contentType}&access_token=${accessToken}&limit=${limit}&skip=${skip}&include=2`;
 
     try {
         console.log('Fetching products from Contentful');
@@ -66,16 +67,29 @@ export async function getServerSideProps({query}) {
         const data = await response.json();
         console.log('Contentful API response', data);
 
+        const assetLookup = {};
+        data.includes?.Asset?.forEach(asset => {
+            assetLookup[asset.sys.id] = asset.fields.file.url;
+        });
+
         const products = data.items
-            .filter((item) => item.fields) // ✅ Skip malformed entries
+            .filter(item => item.fields)
             .slice(0, 5)
-            .map((item) => ({
-                id: item.sys.id ?? null,
-                author: item.fields.author ?? 'Unknown',
-                title: item.fields.title ?? 'Untitled Product',
-                description: item.fields.description || null, // ✅ Prevents `undefined` serialization
-                image: item.fields.image?.fields?.file?.url || null,
-            }));
+            .map(item => {
+                const imageId = item.fields.image?.sys?.id;
+                const imageUrl = imageId ? assetLookup[imageId] : null;
+
+                return {
+                    id: item.sys.id,
+                    author: item.fields.author || 'Unknown',
+                    title: item.fields.title || 'Untitled Product',
+                    description: item.fields.description || null,
+                    image: imageUrl || null
+                };
+            });
+
+
+
 
         const totalProducts = data.total || 0;
         const totalPages = Math.ceil(totalProducts / limit);
