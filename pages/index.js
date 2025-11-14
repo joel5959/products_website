@@ -1,7 +1,3 @@
-
-import Header from "@/components/Header";
-import NavBar from "@/components/NavBar";
-import Footer from "@/components/Footer";
 import {useContext, useEffect} from "react";
 import {useRouter} from "next/router";
 import ProductList from "@/components/ProductList";
@@ -21,26 +17,18 @@ export default function Home({products, error, page, totalProducts, totalPages})
   }
 
   return (
-      <div className="app-container">
-        <Header title="Joel and Nehan's Store" />
-        <NavBar links={['Home', 'About', 'Products']} />
-
-        <main className="content">
+      <>
           <section className="card">
             <h1>Hello React</h1>
             <h1>Welcome to our INFT 3102 blog platform</h1>
             <img src="/assets/images/placeholder.webp" alt="Blog placeholder" width="300" height="200"/>
           </section>
-        </main>
-        <Footer/>
-
-      </div>
+      </>
 
 
   );
 }
 
-//Server-side paging using getServerSideProps so `?page=` functions correctly
 // Server-side paging using getServerSideProps so `?page=` functions correctly
 export async function getServerSideProps({ query }) {
     const spaceId = process.env.CONTENTFUL_SPACE_ID;

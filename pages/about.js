@@ -1,4 +1,4 @@
-export default function About(){
+export default function About() {
     return (
         <>
             <section className="card">
@@ -7,7 +7,6 @@ export default function About(){
                 <p>Explore our products!!!!!!!</p>
             </section>
         </>
-
     );
 }
 

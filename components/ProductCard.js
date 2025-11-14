@@ -4,11 +4,12 @@ export default function ProductCard({ product }) {
     return (
         <div className="card product-card">
             <img
-                src={product.image || "https://via.placeholder.com/300x200?text=No+Image"}
-                alt={product.name}
+                src={product.image || '/assets/images/placeholder.webp'}
+                alt={product.title}
             />
-            <h4>{product.name}</h4>
-            <Link href={`/products/product/[id]`} className="card-link">
+            <h4>{product.title}</h4>
+            <p>{product.author}</p>
+            <Link href={`/products/${product.id}`} className="card-link">
                 View Details
             </Link>
         </div>

@@ -3,11 +3,8 @@ import { ProductContext } from "./ProductContext.js";
 import ProductCard from "./ProductCard.js";
 
 export default function ProductList({ page, totalProducts, totalPages, onPageChange }) {
-    const { products, setProducts } = useContext(ProductContext);
+    const { products } = useContext(ProductContext);
 
-    const handleRemove = (productId) => {
-        setProducts(products.filter((product) => product.id !== productId));
-    };
 
     if (!products || products.length === 0) {
         return (
@@ -19,13 +16,12 @@ export default function ProductList({ page, totalProducts, totalPages, onPageCha
 
     return (
         <div className="product-list">
-            <h3>Products (Page {page} of {totalPages}, Total: {totalProducts})</h3>
+            <h3>Products (Page {page} of {totalPages})</h3>
 
             <div className="product-grid">
                 {products.map((product) => (
                     <div key={product.id} className="product-card-wrapper">
                         <ProductCard product={product} />
-                        <button onClick={() => handleRemove(product.id)}>Remove</button>
                     </div>
                 ))}
             </div>

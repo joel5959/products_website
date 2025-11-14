@@ -1,62 +1,48 @@
-import Header from "@/components/Header.js";
-import Navbar from "@/components/Navbar.js";
-import Footer from "@/components/Footer.js";
 import {useContext, useEffect} from "react";
 import {useRouter} from "next/router";
-import ProductList from "@/components/ProductList";
-import {ProductContext} from "@/components/ProductContext";
+import ProductList from "@/components/ProductList.js";
+import {ProductContext} from "@/components/ProductContext.js";
 
 //posts and error come from gets static
-function Products({products, error, page, totalProducts, totalPages}) {
+function Products({products, error, page, totalPages}) {
 
     const {setProducts} = useContext(ProductContext);
     const router = useRouter();
 
 
     //initialize post context with CMS features post
-    if(products){
-        console.log('Setting post is PostContext', products);
+    if (products) {
+        console.log('Setting post is ProductContext', products);
         setProducts(products);
     }
 
-    useEffect(() => {
-        if (products) setProducts(products);
-    }, [products, setProducts]);
-
     const handlePageChange = (newPage) => {
-        router.push(`/?page=${newPage}`);
+        router.push(`/products?page=${newPage}`);
     }
 
     return (
 
-        <div className="app-container">
-            <Header title={"My blog Platform"} />
-            <Navbar links={['Home', 'About' , 'Products']} />
+        <>
+            <section className="card">
+                <h1>Products</h1>
+                {error ? (
+                    <p role="alert">{error}</p>
+                ) : (
+                    <ProductList
+                        page={page}
+                        totalPages={totalPages}
+                        onPageChange={handlePageChange}
+                    />
 
-            <main className="content">
-                <section className="card">
-                    <h1>Products</h1>
-                    { error ? (
-                        <p role="alert">{error}</p>
-                    ) : (
-                        <ProductList
-                            page={page}
-                            totalProducts={totalProducts}
-                            totalPages={totalPages}
-                            onPageChange={handlePageChange}
-                        />
-
-                    )}
-                </section>
-            </main>
-            <Footer />
-        </div>
+                )}
+            </section>
+        </>
     )
 }
 
 
 //Server-side paging using getServerSideProps so `?page=` functions correctly
-export async function getServerSideProps({ query }) {
+export async function getServerSideProps({query}) {
     const spaceId = process.env.CONTENTFUL_SPACE_ID;
     const accessToken = process.env.CONTENTFUL_ACCESS_TOKEN;
     const envId = process.env.CONTENTFUL_ENV || 'master';
@@ -85,9 +71,9 @@ export async function getServerSideProps({ query }) {
             .slice(0, 5)
             .map((item) => ({
                 id: item.sys.id ?? null,
-                title: item.fields.title ?? 'Untitled Product',
-                content: item.fields.body ?? null, // ✅ Prevents `undefined` serialization
                 author: item.fields.author ?? 'Unknown',
+                title: item.fields.title ?? 'Untitled Product',
+                description: item.fields.description || null, // ✅ Prevents `undefined` serialization
                 image: item.fields.image?.fields?.file?.url || null,
             }));
 
@@ -99,8 +85,7 @@ export async function getServerSideProps({ query }) {
                 products,
                 error: null,
                 page,
-                totalProducts,
-                totalPages,
+                totalPages
             },
         };
     } catch (err) {
@@ -111,7 +96,6 @@ export async function getServerSideProps({ query }) {
                 products: [],
                 error: 'Failed to fetch products: ' + err.message,
                 page: 1,
-                totalProducts: 0,
                 totalPages: 1,
             },
         };
