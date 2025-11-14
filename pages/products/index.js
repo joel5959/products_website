@@ -21,7 +21,6 @@ function Products({products, error, page, totalPages}) {
     }
 
     return (
-
         <>
             <section className="card">
                 <h1>Products</h1>

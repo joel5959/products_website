@@ -2,6 +2,7 @@ import { useRouter } from "next/router";
 import { ProductContext } from "@/components/ProductContext.js";
 import { useContext } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function ProductDetail() {
     const { products } = useContext(ProductContext);
@@ -40,6 +41,9 @@ export default function ProductDetail() {
                     )}
                     <p>{product.description}</p>
                     <p>{product.author}</p>
+                    <Link href={`/products`}>
+                        Back to Products
+                    </Link>
                 </div>
             ) : (
                 <h2>Product Not Found (ID: {id})</h2>

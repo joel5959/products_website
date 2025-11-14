@@ -11,10 +11,6 @@ export default function Home({products}) {
     if (products) setProducts(products);
   }, [products, setProducts]);
 
-  const handlePageChange = (newPage) => {
-    router.push(`/?page=${newPage}`);
-  }
-
   return (
       <>
           <section className="card">

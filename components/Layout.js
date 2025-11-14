@@ -10,6 +10,5 @@ export default function Layout({children}) {
             <main className="content">{children}</main>
             <Footer />
         </div>
-
     );
 }
