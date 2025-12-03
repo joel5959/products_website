@@ -2,10 +2,21 @@ import { useContext } from "react";
 import { ProductContext } from "./ProductContext.js";
 import ProductCard from "./ProductCard.js";
 
-export default function ProductList({ page, totalPages, onPageChange }) {
-    const { products } = useContext(ProductContext);
+export default function ProductList({ products: propProducts, page, totalPages, onPageChange }) {
 
-    if (!products || products.length === 0) {
+    // Use SSR products if provided; otherwise fall back to context
+    const { products: contextProducts } = useContext(ProductContext);
+    const products = propProducts || contextProducts;
+
+    if (!products) {
+        return (
+            <div className="card">
+                <p>Loading products...</p>
+            </div>
+        );
+    }
+
+    if (products.length === 0) {
         return (
             <div className="card">
                 <p>No products available at the moment.</p>
@@ -26,11 +37,21 @@ export default function ProductList({ page, totalPages, onPageChange }) {
             </div>
 
             <div className="pagination">
-                <button disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+                <button
+                    disabled={page <= 1}
+                    onClick={() => onPageChange(page - 1)}
+                >
                     Previous
                 </button>
-                <span>Page {page} of {totalPages}</span>
-                <button disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+
+                <span>
+                    Page {page} of {totalPages}
+                </span>
+
+                <button
+                    disabled={page >= totalPages}
+                    onClick={() => onPageChange(page + 1)}
+                >
                     Next
                 </button>
             </div>
