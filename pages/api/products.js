@@ -1,5 +1,4 @@
 import { verifyToken } from "@/lib/auth";
-import process from "next/dist/build/webpack/loaders/resolve-url-loader/lib/postcss";
 
 export default async function handler(req, res) {
     const SPACE_ID = process.env.CONTENTFUL_SPACE_ID;
@@ -8,7 +7,7 @@ export default async function handler(req, res) {
     const ENV = "master";
     const LOCALE = "en-US";
 
-    // Middleware: Protected Routes
+    // middleware
     function requireAuth(handler) {
         return async (req, res) => {
             const token = req.cookies?.token;
@@ -23,57 +22,37 @@ export default async function handler(req, res) {
         };
     }
 
-    // GET — Fetch Posts (Supports Filtering)
+    // GET — FETCH PRODUCTS
     if (req.method === "GET") {
         try {
-            const baseUrl = `https://cdn.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries`;
-
-            const query = new URLSearchParams({
-                content_type: "post",
-                access_token: CDA_TOKEN,
-            });
-
-            // Filter by author ?author=email
-            if (req.query.author) {
-                query.set("fields.author", req.query.author);
-            }
-
-            const response = await fetch(`${baseUrl}?${query.toString()}`);
-            if (!response.ok) {
-                throw new Error(`Failed to fetch: ${response.statusText}`);
-            }
+            const response = await fetch(
+                `https://cdn.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries?content_type=product&access_token=${CDA_TOKEN}`
+            );
 
             const data = await response.json();
 
-            const posts = data.items.map((item) => ({
+            const products = data.items.map(item => ({
                 id: item.sys.id,
                 title: item.fields.title?.[LOCALE],
-                content: item.fields.body?.[LOCALE],
-                author: item.fields.author?.[LOCALE],
-                category: item.fields.category?.[LOCALE],
+                description: item.fields.description?.[LOCALE],
+                price: item.fields.price?.[LOCALE],
                 image: item.fields.image?.[LOCALE]?.fields?.file?.url || null,
                 version: item.sys.version,
             }));
 
-            return res.status(200).json(posts);
+            return res.status(200).json(products);
         } catch (err) {
             return res.status(500).json({ error: err.message });
         }
     }
 
-    // POST — Create New Post (Protected)
+    // POST — CREATE PRODUCT
     if (req.method === "POST") {
         return requireAuth(async (req, res) => {
-            const { title, body, author, category } = req.body;
-
-            if (!title || !body || !author || !category) {
-                return res.status(400).json({
-                    error: "Missing required fields",
-                });
-            }
+            const { title, description, price } = req.body;
 
             try {
-                // Create entry
+                // create entry
                 const createRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries`,
                     {
@@ -81,27 +60,25 @@ export default async function handler(req, res) {
                         headers: {
                             Authorization: `Bearer ${CMA_TOKEN}`,
                             "Content-Type": "application/vnd.contentful.management.v1+json",
-                            "X-Contentful-Content-Type": "post",
+                            "X-Contentful-Content-Type": "product",
                         },
                         body: JSON.stringify({
                             fields: {
                                 title: { [LOCALE]: title },
-                                body: { [LOCALE]: body },
-                                author: { [LOCALE]: author },
-                                category: { [LOCALE]: category },
+                                description: { [LOCALE]: description },
+                                price: { [LOCALE]: price },
                             },
                         }),
                     }
                 );
 
-                if (!createRes.ok) {
-                    const msg = await createRes.text();
-                    throw new Error(msg);
-                }
-
                 const created = await createRes.json();
 
-                // Publish entry
+                if (!createRes.ok) {
+                    return res.status(400).json({ error: created.message || "Failed to create product" });
+                }
+
+                // publish
                 const publishRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${created.sys.id}/published`,
                     {
@@ -114,55 +91,41 @@ export default async function handler(req, res) {
                 );
 
                 if (!publishRes.ok) {
-                    throw new Error("Failed to publish entry");
+                    return res.status(400).json({ error: "Failed to publish product" });
                 }
 
-                return res.status(201).json({
-                    id: created.sys.id,
-                    title,
-                    body,
-                    author,
-                    category,
-                    published: true,
-                });
+                return res.status(201).json(created);
             } catch (err) {
                 return res.status(500).json({ error: err.message });
             }
         })(req, res);
     }
 
-    // PUT — Update Existing Post (Protected + RBAC)
+    // PUT — UPDATE PRODUCT
     if (req.method === "PUT") {
         return requireAuth(async (req, res) => {
-            const { id, title, body, author, category } = req.body;
+            const { id, title, description, price } = req.body;
 
-            if (!id || !title || !body || !author || !category) {
-                return res.status(400).json({ error: "Missing required fields" });
+            if (!id || !title || !description) {
+                return res.status(400).json({ error: "ID, title, and description are required" });
             }
 
             try {
-                // Get existing entry
+                // get entry
                 const getRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}`,
                     {
-                        headers: {
-                            Authorization: `Bearer ${CMA_TOKEN}`,
-                        },
+                        headers: { Authorization: `Bearer ${CMA_TOKEN}` }
                     }
                 );
 
                 if (!getRes.ok) {
-                    return res.status(404).json({ error: "Post not found" });
+                    return res.status(404).json({ error: "Product not found" });
                 }
 
                 const entry = await getRes.json();
 
-                // RBAC check
-                const entryAuthor = entry.fields.author?.[LOCALE];
-                if (req.user.role !== "admin" && entryAuthor !== req.user.email) {
-                    return res.status(403).json({ error: "Forbidden" });
-                }
-
+                // update
                 const updateRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}`,
                     {
@@ -170,97 +133,90 @@ export default async function handler(req, res) {
                         headers: {
                             Authorization: `Bearer ${CMA_TOKEN}`,
                             "Content-Type": "application/vnd.contentful.management.v1+json",
-                            "X-Contentful-Version": entry.sys.version.toString(),
+                            "X-Contentful-Version": entry.sys.version,
                         },
                         body: JSON.stringify({
                             fields: {
                                 title: { [LOCALE]: title },
-                                body: { [LOCALE]: body },
-                                author: { [LOCALE]: author },
-                                category: { [LOCALE]: category },
+                                description: { [LOCALE]: description },
+                                price: { [LOCALE]: price },
                             },
                         }),
                     }
                 );
 
                 if (!updateRes.ok) {
-                    throw new Error(await updateRes.text());
+                    const error = await updateRes.json();
+                    return res.status(400).json({ error: error.message || "Failed to update product" });
                 }
 
                 const updated = await updateRes.json();
 
-                // Publish updated entry
+                // publish
                 const publishRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}/published`,
                     {
                         method: "PUT",
                         headers: {
                             Authorization: `Bearer ${CMA_TOKEN}`,
-                            "X-Contentful-Version": updated.sys.version.toString(),
+                            "X-Contentful-Version": updated.sys.version,
                         },
                     }
                 );
 
                 if (!publishRes.ok) {
-                    throw new Error("Failed to publish");
+                    return res.status(400).json({ error: "Failed to publish updated product" });
                 }
 
-                return res.status(200).json({ success: true });
+                return res.status(200).json({ success: true, product: updated });
             } catch (err) {
                 return res.status(500).json({ error: err.message });
             }
         })(req, res);
     }
 
-    // DELETE — Remove Post (Protected + RBAC)
+    // DELETE PRODUCT
     if (req.method === "DELETE") {
         return requireAuth(async (req, res) => {
-            const { id } = req.query;
+            const { productId } = req.query;
 
-            if (!id) {
-                return res.status(400).json({ error: "Post ID required" });
+            if (!productId) {
+                return res.status(400).json({ error: "Product ID is required" });
             }
 
             try {
-                // Get entry for RBAC
-                const getRes = await fetch(
-                    `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}`,
+                // unpublish
+                const unpublishRes = await fetch(
+                    `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${productId}/published`,
                     {
-                        headers: { Authorization: `Bearer ${CMA_TOKEN}` },
+                        method: "DELETE",
+                        headers: { Authorization: `Bearer ${CMA_TOKEN}` }
                     }
                 );
 
-                if (!getRes.ok) {
-                    return res.status(404).json({ error: "Post not found" });
+                if (!unpublishRes.ok) {
+                    return res.status(400).json({ error: "Failed to unpublish product" });
                 }
 
-                const entry = await getRes.json();
-                const entryAuthor = entry.fields.author?.[LOCALE];
+                // delete
+                const deleteRes = await fetch(
+                    `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${productId}`,
+                    {
+                        method: "DELETE",
+                        headers: { Authorization: `Bearer ${CMA_TOKEN}` }
+                    }
+                );
 
-                if (req.user.role !== "admin" && entryAuthor !== req.user.email) {
-                    return res.status(403).json({ error: "Forbidden" });
+                if (!deleteRes.ok) {
+                    return res.status(400).json({ error: "Failed to delete product" });
                 }
 
-                // Unpublish
-                await fetch(
-                    `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}/published`,
-                    { method: "DELETE", headers: { Authorization: `Bearer ${CMA_TOKEN}` } }
-                );
-
-                // Delete
-                await fetch(
-                    `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}`,
-                    { method: "DELETE", headers: { Authorization: `Bearer ${CMA_TOKEN}` } }
-                );
-
-                return res.status(200).json({ success: true });
+                return res.status(200).json({ success: true, message: "Product deleted successfully" });
             } catch (err) {
                 return res.status(500).json({ error: err.message });
             }
         })(req, res);
     }
 
-    // Unsupported Methods
-    res.setHeader("Allow", ["GET", "POST", "PUT", "DELETE"]);
     return res.status(405).json({ error: "Method not allowed" });
 }

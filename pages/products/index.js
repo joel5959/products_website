@@ -82,6 +82,7 @@ export async function getServerSideProps({query}) {
                     author: item.fields.author || 'Unknown',
                     title: item.fields.title || 'Untitled Product',
                     description: item.fields.description || null,
+                    price: item.fields.price || '0.00',
                     image: imageUrl || null
                 };
             });

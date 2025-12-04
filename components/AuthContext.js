@@ -42,29 +42,29 @@ export function AuthProvider({ children }) {
                 return { error: data.error || "Login failed" };
             }
 
-            if (data.user) {
-                setUser(data.user);
-            }
-
+            // Login success — update state
+            setUser(data.user);
             return data;
+
         } catch (err) {
             return { error: "Network error" };
         }
     };
 
-    // LOGOUT
+    // LOGOUT - clears auth token cookie + resets user state
     const logout = async () => {
         try {
-            await fetch("/api/auth/logout");
+            await fetch("/api/auth/logout", {
+                method: "POST"
+            });
         } finally {
             setUser(null);
         }
     };
 
-    // ROLE HELPERS
     const isAuthenticated = !!user;
     const isAdmin = user?.role === "admin";
-    const isAuthor = user?.role === "author";
+    const isVendor = user?.role === "vendor";
 
     return (
         <AuthContext.Provider
@@ -75,7 +75,7 @@ export function AuthProvider({ children }) {
                 loading,
                 isAuthenticated,
                 isAdmin,
-                isAuthor,
+                isVendor,
             }}
         >
             {children}

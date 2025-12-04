@@ -1,34 +1,67 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
+import {AuthContext} from "@/components/AuthContext";
+import LoginForm from "@/components/LoginForm";
+import {useContext} from "react";
 
 export default function NavBar({ links }) {
     const router = useRouter();
+    const {user, logout} = useContext(AuthContext);
     const pathname = router?.pathname || "";
+
+    const isActive = (pathname) => router.pathname === pathname;
+
 
     return (
         <nav className="navbar" aria-label="Main Navigation">
             <ul>
-                {links.map((link, index) => {
-                    // Build href based on provided link text ("Home", "Product", etc.)
-                    let href = link === "Home" ? "/" : `/${link.toLowerCase()}`;
+                <li>
+                    <Link
+                        href="/"
+                        className={isActive('/') ? 'active' : ''}
+                        aria-current={isActive('/') ? 'page' : undefined}>
+                        Home
+                    </Link>
+                </li>
+                <li>
+                    <Link
+                        href="/about"
+                        className={isActive('/about') ? 'active' : ''}
+                        aria-current={isActive('/about') ? 'page' : undefined}>
+                        About
+                    </Link>
+                </li>
+                <li>
+                    <Link
+                        href="/products"
+                        className={isActive('/products') ? 'active' : ''}
+                        aria-current={isActive('/products') ? 'page' : undefined}>
+                        Products
+                    </Link>
+                </li>
 
-                    // Normalize known pages (optional but cleaner)
-                    if (link === "Product") href = "/products";
+                {/* Authentication UI */}
+                <li style={{marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '1rem'}}>
+                    {user ? (
+                        <>
+                                <span style={{color: 'white', fontSize: '0.9rem'}}>
+                                    Hello {user.email}
+                                </span>
 
-                    // Determine active link
-                    const isActive =
-                        pathname === href ||
-                        // Product page should highlight for /products, /products/anything
-                        (link === "Product" && pathname.startsWith("/products"));
+                            {user.role === 'admin' && (
+                                <Link href={"/dashboard"} className="admin-link">
+                                    Admin Panel
+                                </Link>
+                            )}
+                            <button onClick={logout} style={{fontSize: '0.85rem', padding: '0.4rem 0.8rem'}}>
+                                Logout
+                            </button>
 
-                    return (
-                        <li key={index} className={isActive ? "active" : ""}>
-                            <Link href={href} aria-current={isActive ? "page" : undefined}>
-                                {link}
-                            </Link>
-                        </li>
-                    );
-                })}
+                        </>
+                    ) : (
+                        <LoginForm/>
+                    )}
+                </li>
             </ul>
         </nav>
     );

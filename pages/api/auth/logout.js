@@ -1,12 +1,11 @@
-import cookie from "cookie";
-import process from "next/dist/build/webpack/loaders/resolve-url-loader/lib/postcss";
+const cookie = require('cookie')
 
 export default function handler(req, res) {
     if (req.method !== "GET" && req.method !== "POST") {
         return res.status(405).json({ error: "Method not allowed" });
     }
 
-    // Clear the JWT cookie
+    // Delete the token cookie
     res.setHeader(
         "Set-Cookie",
         cookie.serialize("token", "", {
@@ -14,7 +13,7 @@ export default function handler(req, res) {
             secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
             path: "/",
-            maxAge: 0, // Delete immediately
+            expires: new Date(0),   // <--- Forces deletion
         })
     );
 

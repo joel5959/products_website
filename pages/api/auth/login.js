@@ -1,6 +1,5 @@
 import { findUserByEmail, generateToken, verifyPassword } from "@/lib/auth";
-import cookie from "cookie";
-import process from "next/dist/build/webpack/loaders/resolve-url-loader/lib/postcss";
+const cookie = require('cookie');
 
 export default function handler(req, res) {
     // Allow only POST
@@ -8,14 +7,18 @@ export default function handler(req, res) {
         return res.status(405).json({ error: "Method not allowed" });
     }
 
-    const { email, password } = req.body || {};
+    const { email, password } = req.body;
+    const user = findUserByEmail(email);
+
+    console.log(`email: ${email}`);
+    console.log(`password: ${password}`);
+
 
     // Basic field validation
     if (!email || !password) {
         return res.status(400).json({ error: "Email and password are required" });
     }
 
-    const user = findUserByEmail(email);
 
     // Security check: Valid user credentials
     if (!user || !verifyPassword(password, user.password)) {

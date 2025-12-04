@@ -1,84 +1,70 @@
-// pages/blog/index.js — Blog listing with pagination
-import { useContext, useEffect } from 'react';
-import { useRouter } from 'next/router';
+import {AuthContext} from "@/components/AuthContext";
+import {useContext, useEffect} from "react";
+import {useRouter} from "next/router";
+import Link from "next/link";
 
-import PostList from '/components/ProductList.js';
-import { PostContext } from '/components/ProductContext.js';
+export default function AdminDashboard() {
 
-export default function Blog({ posts, error, page, totalPosts, totalPages }) {
-    const { setPosts } = useContext(PostContext);
+    const { user, loading } = useContext(AuthContext);
     const router = useRouter();
 
-    // Update global PostContext when SSR posts arrive
-    useEffect(() => {
-        if (posts) setPosts(posts);
-    }, [posts, setPosts]);
-
-    const handlePageChange = (newPage) => {
-        router.push(`/blog?page=${newPage}`);
-    };
-
-    return (
-        <section className="card">
-            <h1>Blog Posts</h1>
-
-            {error ? (
-                <p role="alert">{error}</p>
-            ) : (
-                <PostList
-                    posts={posts}          // ← REQUIRED (was missing)
-                    page={page}
-                    totalPosts={totalPosts}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                />
-            )}
-        </section>
-    );
-}
-
-export async function getServerSideProps({ query }) {
-    const spaceId = process.env.CONTENTFUL_SPACE_ID;
-    const accessToken = process.env.CONTENTFUL_ACCESS_TOKEN;
-    const envId = process.env.CONTENTFUL_ENV || 'master';
-
-    const contentType = 'post';
-    const limit = 5;
-    const page = parseInt(query.page || '1', 10);
-    const skip = (page - 1) * limit;
-
-    try {
-        const url = `https://cdn.contentful.com/spaces/${spaceId}/environments/${envId}/entries?content_type=${contentType}&access_token=${accessToken}&limit=${limit}&skip=${skip}`;
-
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Failed to fetch posts (${res.status})`);
-
-        const data = await res.json();
-
-        const posts = (data.items || []).map(item => ({
-            id: item.sys.id,
-            title: item.fields.title,
-            content: item.fields.body,
-            author: item.fields.author,
-            image: item.fields.image?.fields?.file?.url || null,
-        }));
-
-        const totalPosts = data.total || 0;
-        const totalPages = Math.ceil(totalPosts / limit);
-
-        return {
-            props: { posts, error: null, page, totalPosts, totalPages }
-        };
-
-    } catch (err) {
-        return {
-            props: {
-                posts: [],
-                error: err.message,
-                page: 1,
-                totalPosts: 0,
-                totalPages: 1
+    //Redirect non-admins or unauthenticated users
+    useEffect( () => {
+        if(!loading){
+            if(!user){
+                router.push("/");     //redirect user to home if not logged in
+            }else if(user.role !== 'admin'){
+                alert('Access denied! Admin Only');
+                router.push("/");     //redirect user to home if not logged in
             }
-        };
+        }
+    }, [user, loading, router]);
+
+
+    if(loading) {
+        return (
+            <section className="cards">
+                <p>Loading dashboard...</p>
+            </section>
+        );
     }
+
+    if(!user || user.role !== 'admin'){
+        return null;
+    }
+
+    return(
+        <section className="card">
+            <h1>Admin Dashboard</h1>
+            <p>Welcome, <strong>{user.email}</strong>(Admin)</p>
+
+            <div style={{ marginTop: '1.5rem', display: 'grid', gap: '1rem'}}>
+                <h3>Quick Actions</h3>
+                <Link href="/products" style={{ width: '100%', textAlign: 'left' }}>
+                    <button>View All Products</button>
+                </Link>
+
+                {/* Future Expansion */}
+                <button disabled style={{ opacity: 0.5}}>Manage User  (Coming Soon - Possibly in 12.2)</button>
+                <button disabled style={{ opacity: 0.5}}>Site Setting (Coming Soon - Possibly in 13.1)</button>
+            </div>
+
+            <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f0f9ff', borderRadius: '8px', fontSize: '0.9rem' }}>
+                <p><strong>Admin Tips:</strong></p>
+                <ul style={{ margin: '0.5rem 0', paddingLeft: '1.2rem' }}>
+                    <li>You can edit or delete <strong>any</strong> post from the blog pages</li>
+                    <li>Authors can only edit/delete their own posts</li>
+                    <li>All actions  are secured with JWT (JSON Web Tokens) + RBAC</li>
+                </ul>
+            </div>
+
+        </section>
+
+    )
+
+
+
+
+
 }
+

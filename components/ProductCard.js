@@ -13,6 +13,7 @@ export default function ProductCard({ product }) {
             />
             <h4>{product.title}</h4>
             <p>{product.author}</p>
+            <p>{product.price}</p>
             <Link href={`/products/${product.id}`} className="card-link">
                 View Details
             </Link>

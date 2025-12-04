@@ -41,12 +41,22 @@ export default function ProductDetail() {
                     )}
                     <p>{product.description}</p>
                     <p>{product.author}</p>
-                    <Link href={`/products`}>
-                        Back to Products
+                    <p>${product.price}</p>
+                    <Link href={`/products`} className="card-link">
+                        <button>
+                            Back to Products
+                        </button>
                     </Link>
                 </div>
             ) : (
-                <h2>Product Not Found (ID: {id})</h2>
+                <div>
+                    <h2>Product Not Found (ID: {id})</h2>
+                    <Link href={`/products`} className="card-link">
+                        <button>
+                            Back to Products
+                        </button>
+                    </Link>
+                </div>
             )}
         </section>
     );
