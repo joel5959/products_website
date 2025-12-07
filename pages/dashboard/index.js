@@ -45,19 +45,9 @@ export default function AdminDashboard() {
                 </Link>
 
                 {/* Future Expansion */}
-                <button disabled style={{ opacity: 0.5}}>Manage User  (Coming Soon - Possibly in 12.2)</button>
-                <button disabled style={{ opacity: 0.5}}>Site Setting (Coming Soon - Possibly in 13.1)</button>
+                <button disabled style={{ opacity: 0.5}}>Manage User  (Coming Soon)</button>
+                <button disabled style={{ opacity: 0.5}}>Site Setting (Coming Soon)</button>
             </div>
-
-            <div style={{ marginTop: '2rem', padding: '1rem', backgroundColor: '#f0f9ff', borderRadius: '8px', fontSize: '0.9rem' }}>
-                <p><strong>Admin Tips:</strong></p>
-                <ul style={{ margin: '0.5rem 0', paddingLeft: '1.2rem' }}>
-                    <li>You can edit or delete <strong>any</strong> post from the blog pages</li>
-                    <li>Authors can only edit/delete their own posts</li>
-                    <li>All actions  are secured with JWT (JSON Web Tokens) + RBAC</li>
-                </ul>
-            </div>
-
         </section>
 
     )

@@ -62,7 +62,10 @@ export default function EditProduct() {
             return;
         }
 
+        console.log("Submitting product update:", { id, title, description, price });
+
         setSaving(true);
+        setError(""); // Clear previous errors
 
         try {
             const response = await fetch("/api/products", {
@@ -76,15 +79,19 @@ export default function EditProduct() {
                 }),
             });
 
+            const data = await response.json();
+            console.log("Update response:", { status: response.status, data });
+
             if (!response.ok) {
-                const data = await response.json();
-                setError(data.error || "Failed to update");
+                setError(data.error || `Failed to update (${response.status})`);
                 return;
             }
 
+            // Success - redirect to products page
             router.push("/products");
         } catch (err) {
-            setError("Network error");
+            console.error("Update error:", err);
+            setError(`Error: ${err.message}`);
         } finally {
             setSaving(false);
         }

@@ -111,6 +111,8 @@ export default async function handler(req, res) {
             }
 
             try {
+                console.log("Attempting to update product:", id);
+
                 // get entry
                 const getRes = await fetch(
                     `https://api.contentful.com/spaces/${SPACE_ID}/environments/${ENV}/entries/${id}`,
@@ -119,11 +121,16 @@ export default async function handler(req, res) {
                     }
                 );
 
+                console.log("Get entry response status:", getRes.status);
+
                 if (!getRes.ok) {
-                    return res.status(404).json({ error: "Product not found" });
+                    const getError = await getRes.json();
+                    console.log("Get entry error:", getError);
+                    return res.status(404).json({ error: "Product not found in Contentful" });
                 }
 
                 const entry = await getRes.json();
+                console.log("Entry version:", entry.sys.version);
 
                 // update
                 const updateRes = await fetch(
@@ -145,12 +152,16 @@ export default async function handler(req, res) {
                     }
                 );
 
+                console.log("Update response status:", updateRes.status);
+
                 if (!updateRes.ok) {
                     const error = await updateRes.json();
+                    console.log("Update error:", error);
                     return res.status(400).json({ error: error.message || "Failed to update product" });
                 }
 
                 const updated = await updateRes.json();
+                console.log("Updated entry version:", updated.sys.version);
 
                 // publish
                 const publishRes = await fetch(
@@ -164,12 +175,16 @@ export default async function handler(req, res) {
                     }
                 );
 
+                console.log("Publish response status:", publishRes.status);
+
                 if (!publishRes.ok) {
                     return res.status(400).json({ error: "Failed to publish updated product" });
                 }
 
+                console.log("Product updated successfully");
                 return res.status(200).json({ success: true, product: updated });
             } catch (err) {
+                console.error("PUT error:", err);
                 return res.status(500).json({ error: err.message });
             }
         })(req, res);
